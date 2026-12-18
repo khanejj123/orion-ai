@@ -74,7 +74,9 @@ class StreamingBackend(InferenceBackend, Protocol):
         ...
 
 
-def generate_from_stream(backend: StreamingBackend, req: GenerationRequest, model_id: str) -> GenerationResult:
+def generate_from_stream(
+    backend: StreamingBackend, req: GenerationRequest, model_id: str
+) -> GenerationResult:
     """``generate`` for backends that implement ``stream`` (one stream per requested sample)."""
     import time
 

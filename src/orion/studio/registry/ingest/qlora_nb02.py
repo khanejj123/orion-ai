@@ -3,7 +3,7 @@
 Files written by the notebook (all optional; absent -> pending / missing)::
 
     adapter/                   LoRA adapter (adapter_config.json, adapter_model.safetensors) + tokenizer
-    comparison.json            {base_model, train_rows, validation_rows, baseline, adapted, accuracy_delta, ...}
+    comparison.json            {base_model, train_rows, validation_rows, baseline, adapted, accuracy_delta, …}
     baseline_metrics.json      {n, accuracy, seconds}   (GSM8K held-out subset, greedy, before training)
     adapted_metrics.json       same after QLoRA
     baseline_predictions.json  [{question, generated, gold, pred, correct}]   (item level)
@@ -61,14 +61,20 @@ def ingest_qlora_nb02(spec: dict[str, Any], ctx: IngestContext) -> IngestResult:
         backend=None,
         status="pending",
         description=spec.get(
-            "description", "QLoRA fine-tune (r=16, alpha=32, all projections) of Qwen2.5-0.5B-Instruct on GSM8K."
+            "description",
+            "QLoRA fine-tune (r=16, alpha=32, all projections) of Qwen2.5-0.5B-Instruct on GSM8K.",
         ),
         base_model=DEFAULT_BASE,
         parent=base_id,
-        architecture={"type": "LoRA adapter on a Hugging Face causal LM", "training": "QLoRA (4-bit NF4 base)"},
+        architecture={
+            "type": "LoRA adapter on a Hugging Face causal LM",
+            "training": "QLoRA (4-bit NF4 base)",
+        },
         tags=["qlora", "lora", "gsm8k", "local"],
     )
-    run = RunRecord(id=f"{mid}/sft", model_id=mid, kind="sft", status="pending", title="QLoRA fine-tuning on GSM8K")
+    run = RunRecord(
+        id=f"{mid}/sft", model_id=mid, kind="sft", status="pending", title="QLoRA fine-tuning on GSM8K"
+    )
     rec.runs.append(run.id)
     res.models.append(rec)
     res.runs.append(run)
@@ -100,7 +106,12 @@ def ingest_qlora_nb02(spec: dict[str, Any], ctx: IngestContext) -> IngestResult:
                 rec.metrics.append(metric)
         if is_number(comp.get("accuracy_delta")):
             rec.metrics.append(
-                Metric(name="accuracy_delta.gsm8k", value=float(comp["accuracy_delta"]), provenance="file", source=src)
+                Metric(
+                    name="accuracy_delta.gsm8k",
+                    value=float(comp["accuracy_delta"]),
+                    provenance="file",
+                    source=src,
+                )
             )
         for k in ("train_rows", "validation_rows"):
             if is_number(comp.get(k)):
@@ -110,7 +121,11 @@ def ingest_qlora_nb02(spec: dict[str, Any], ctx: IngestContext) -> IngestResult:
     else:
         for tag in ("baseline", "adapted"):
             p = folder / f"{tag}_metrics.json"
-            if p.exists() and isinstance(m := read_json(p, res.issues), dict) and is_number(m.get("accuracy")):
+            if (
+                p.exists()
+                and isinstance(m := read_json(p, res.issues), dict)
+                and is_number(m.get("accuracy"))
+            ):
                 rec.metrics.append(
                     Metric(
                         name=f"accuracy.gsm8k.{tag}",
@@ -183,7 +198,11 @@ def ingest_qlora_nb02(spec: dict[str, Any], ctx: IngestContext) -> IngestResult:
         for f in ("adapter_config.json", "adapter_model.safetensors", "adapter_model.bin"):
             if (ad / f).exists():
                 rec.artifacts.append(
-                    Artifact(kind="lora_adapter" if "model" in f else "other", location=str(ad / f), source=SourceRef.of(ad / f))
+                    Artifact(
+                        kind="lora_adapter" if "model" in f else "other",
+                        location=str(ad / f),
+                        source=SourceRef.of(ad / f),
+                    )
                 )
         cfg = read_json(ad / "adapter_config.json", res.issues)
         if isinstance(cfg, dict):
@@ -193,7 +212,9 @@ def ingest_qlora_nb02(spec: dict[str, Any], ctx: IngestContext) -> IngestResult:
             }
     if (folder / "loss.png").exists():
         rec.artifacts.append(Artifact(kind="figure", location=str(folder / "loss.png")))
-    has_weights = ad is not None and any((ad / f).exists() for f in ("adapter_model.safetensors", "adapter_model.bin"))
+    has_weights = ad is not None and any(
+        (ad / f).exists() for f in ("adapter_model.safetensors", "adapter_model.bin")
+    )
     if has_weights:
         rec.status, rec.backend = "available", "hf_local"
         rec.serving = {

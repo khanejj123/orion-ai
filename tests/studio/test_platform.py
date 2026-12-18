@@ -29,10 +29,20 @@ def make_tinker_export(folder: Path, *, with_sft: bool = True) -> None:
     (folder / "eval").mkdir(parents=True)
     (folder / "data").mkdir()
     (folder / "figures").mkdir()
-    summ = {"accuracy": 0.5, "ci95": [0.2, 0.8], "mean_tokens": 100.0, "n": 10, "no_box_rate": 0.0,
-            "tag": "pilot_base_gsm8k", "truncation_rate": 0.0}
+    summ = {
+        "accuracy": 0.5,
+        "ci95": [0.2, 0.8],
+        "mean_tokens": 100.0,
+        "n": 10,
+        "no_box_rate": 0.0,
+        "tag": "pilot_base_gsm8k",
+        "truncation_rate": 0.0,
+    }
     stages: dict = {
-        "pilot_baseline": {"gsm8k": summ, "math500": {**summ, "tag": "pilot_base_math500num", "accuracy": 0.4}},
+        "pilot_baseline": {
+            "gsm8k": summ,
+            "math500": {**summ, "tag": "pilot_base_math500num", "accuracy": 0.4},
+        },
         "difficulty": {"pass_rates": {"a": 0.25, "b": 0.75}, "verified_samples": []},
         "pilot": {"done": True, "finished": "2020-01-01 00:00:00"},
     }
@@ -40,8 +50,10 @@ def make_tinker_export(folder: Path, *, with_sft: bool = True) -> None:
     hist: dict = {"evals": [summ]}
     if with_sft:
         stages["sft"] = {
-            "done": True, "sampler": "tinker://run-1:train:0/sampler_weights/sft-final-sampler",
-            "final_state": "tinker://run-1:train:0/weights/sft-final-state", "steps": 3,
+            "done": True,
+            "sampler": "tinker://run-1:train:0/sampler_weights/sft-final-sampler",
+            "final_state": "tinker://run-1:train:0/weights/sft-final-state",
+            "steps": 3,
             "post_eval": {"gsm8k": {**summ, "tag": "sft_gsm8k", "accuracy": 0.6}},
         }
         ckpts["sft-final-sampler"] = stages["sft"]["sampler"]
@@ -54,22 +66,59 @@ def make_tinker_export(folder: Path, *, with_sft: bool = True) -> None:
         json.dumps({"model": "openai/gpt-oss-120b", "stages": stages, "checkpoints": ckpts, "history": hist}),
         encoding="utf-8",
     )
-    zero = {"committed_usd": 0.0, "tokens": {"prefill": 0, "sample": 0, "train": 0}, "calls": 0, "failed_calls": 0}
+    zero = {
+        "committed_usd": 0.0,
+        "tokens": {"prefill": 0, "sample": 0, "train": 0},
+        "calls": 0,
+        "failed_calls": 0,
+    }
     (folder / "cost_ledger_shared.json").write_text(
-        json.dumps({"models": ["openai/gpt-oss-120b"], "stages": {"pilot": {**zero, "committed_usd": 0.25, "calls": 2}, "sft": zero}}),
+        json.dumps(
+            {
+                "models": ["openai/gpt-oss-120b"],
+                "stages": {"pilot": {**zero, "committed_usd": 0.25, "calls": 2}, "sft": zero},
+            }
+        ),
         encoding="utf-8",
     )
-    (folder / "RESULTS.md").write_text("# results \u00b7 test\n\n- pilot: $0.250 / $2.00\n- sft: $0.000 / $6.00\n", encoding="utf-8")
+    (folder / "RESULTS.md").write_text(
+        "# results \u00b7 test\n\n- pilot: $0.250 / $2.00\n- sft: $0.000 / $6.00\n", encoding="utf-8"
+    )
     (folder / "data" / "manifest.json").write_text(
-        json.dumps({"pools": {"sft": 5, "rl": 6, "eval_gsm8k": 10}, "contamination_removed": {"gsm8k_train": {"13gram_eval_overlap": 2}},
-                    "seed": 1, "sha256": {"sft": "abc"}}),
+        json.dumps(
+            {
+                "pools": {"sft": 5, "rl": 6, "eval_gsm8k": 10},
+                "contamination_removed": {"gsm8k_train": {"13gram_eval_overlap": 2}},
+                "seed": 1,
+                "sha256": {"sft": "abc"},
+            }
+        ),
         encoding="utf-8",
     )
-    rows = [{"id": f"q{i}", "source": "gsm8k", "level": 0, "sample": 0, "gold": "1", "pred": "1", "correct": int(i < 5),
-             "tokens": 50, "stop_reason": "stop", "truncated": 0, "no_box": 0, "hedge": 0} for i in range(10)]
-    (folder / "eval" / "pilot_base_gsm8k.jsonl").write_text("\n".join(json.dumps(r) for r in rows), encoding="utf-8")
+    rows = [
+        {
+            "id": f"q{i}",
+            "source": "gsm8k",
+            "level": 0,
+            "sample": 0,
+            "gold": "1",
+            "pred": "1",
+            "correct": int(i < 5),
+            "tokens": 50,
+            "stop_reason": "stop",
+            "truncated": 0,
+            "no_box": 0,
+            "hedge": 0,
+        }
+        for i in range(10)
+    ]
+    (folder / "eval" / "pilot_base_gsm8k.jsonl").write_text(
+        "\n".join(json.dumps(r) for r in rows), encoding="utf-8"
+    )
     if with_sft:
-        (folder / "eval" / "sft_gsm8k.jsonl").write_text("\n".join(json.dumps({**r, "correct": int(i < 6)}) for i, r in enumerate(rows)), encoding="utf-8")
+        (folder / "eval" / "sft_gsm8k.jsonl").write_text(
+            "\n".join(json.dumps({**r, "correct": int(i < 6)}) for i, r in enumerate(rows)), encoding="utf-8"
+        )
     (folder / "figures" / "fig1.png").write_bytes(b"\x89PNG\r\n\x1a\n")
 
 
@@ -83,23 +132,53 @@ def zip_dir(folder: Path, out: Path, wrap: str | None = None) -> Path:
 
 
 def make_qlora_dir(folder: Path) -> None:
-    from safetensors.torch import save_file
     import torch
+    from safetensors.torch import save_file
 
     ad = folder / "adapter"
     ad.mkdir(parents=True)
-    (ad / "adapter_config.json").write_text(json.dumps({
-        "base_model_name_or_path": "Qwen/Qwen2.5-0.5B-Instruct", "r": 16, "lora_alpha": 32, "lora_dropout": 0.05,
-        "target_modules": ["q_proj"], "peft_type": "LORA"}), encoding="utf-8")
-    save_file({"a.lora_A.weight": torch.zeros(16, 8), "a.lora_B.weight": torch.zeros(8, 16)}, str(ad / "adapter_model.safetensors"))
+    (ad / "adapter_config.json").write_text(
+        json.dumps(
+            {
+                "base_model_name_or_path": "Qwen/Qwen2.5-0.5B-Instruct",
+                "r": 16,
+                "lora_alpha": 32,
+                "lora_dropout": 0.05,
+                "target_modules": ["q_proj"],
+                "peft_type": "LORA",
+            }
+        ),
+        encoding="utf-8",
+    )
+    save_file(
+        {"a.lora_A.weight": torch.zeros(16, 8), "a.lora_B.weight": torch.zeros(8, 16)},
+        str(ad / "adapter_model.safetensors"),
+    )
     base = {"n": 4, "accuracy": 0.25, "seconds": 1.0}
     adapted = {"n": 4, "accuracy": 0.5, "seconds": 1.0}
-    (folder / "comparison.json").write_text(json.dumps({"base_model": "Qwen/Qwen2.5-0.5B-Instruct", "train_rows": 8, "validation_rows": 2,
-                                                         "baseline": base, "adapted": adapted, "accuracy_delta": 0.25}), encoding="utf-8")
-    preds = [{"question": "q", "generated": "#### 1", "gold": "1", "pred": "1", "correct": i < 2} for i in range(4)]
+    (folder / "comparison.json").write_text(
+        json.dumps(
+            {
+                "base_model": "Qwen/Qwen2.5-0.5B-Instruct",
+                "train_rows": 8,
+                "validation_rows": 2,
+                "baseline": base,
+                "adapted": adapted,
+                "accuracy_delta": 0.25,
+            }
+        ),
+        encoding="utf-8",
+    )
+    preds = [
+        {"question": "q", "generated": "#### 1", "gold": "1", "pred": "1", "correct": i < 2} for i in range(4)
+    ]
     (folder / "adapted_predictions.json").write_text(json.dumps(preds), encoding="utf-8")
-    (folder / "training_history.json").write_text(json.dumps([{"loss": 1.0, "step": 1, "epoch": 0.1}, {"eval_loss": 0.9, "step": 1}]), encoding="utf-8")
-    (folder / "split_sizes.json").write_text(json.dumps({"train": 8, "validation": 2, "test": 4}), encoding="utf-8")
+    (folder / "training_history.json").write_text(
+        json.dumps([{"loss": 1.0, "step": 1, "epoch": 0.1}, {"eval_loss": 0.9, "step": 1}]), encoding="utf-8"
+    )
+    (folder / "split_sizes.json").write_text(
+        json.dumps({"train": 8, "validation": 2, "test": 4}), encoding="utf-8"
+    )
 
 
 # ------------------------------------------------------------------ importer safety
@@ -155,7 +234,9 @@ def test_tinker_export_import_and_ingestion(studio_repo: Path, tmp_path: Path) -
     assert run and run.status == "in_progress" and run.events and run.events[0]["alerts"] == ["kl_spike"]
     ev = {e.id: e for e in snap.evals}
     assert ev[f"{out.slug}/pilot_base_gsm8k"].model_id == "gptoss-120b-base"
-    assert ev[f"{out.slug}/sft_gsm8k"].model_id == "gptoss-120b-sft" and ev[f"{out.slug}/sft_gsm8k"].correct == 6
+    assert (
+        ev[f"{out.slug}/sft_gsm8k"].model_id == "gptoss-120b-sft" and ev[f"{out.slug}/sft_gsm8k"].correct == 6
+    )
     costs = {c.stage: c for c in snap.costs}
     assert costs["pilot"].committed_usd == 0.25 and costs["pilot"].budget_usd == 2.0
     pools = {d.name: d for d in snap.datasets}
@@ -167,7 +248,9 @@ def test_tinker_export_import_and_ingestion(studio_repo: Path, tmp_path: Path) -
 def test_scratch_zip_import_fills_declared_model(studio_repo: Path, tmp_path: Path) -> None:
     src = tmp_path / "orion_scratch"
     make_scratch_dir(src)
-    z = zip_dir(src, tmp_path / "orion_scratch.zip", wrap="orion_scratch")  # wrapped in a folder, as Kaggle does
+    z = zip_dir(
+        src, tmp_path / "orion_scratch.zip", wrap="orion_scratch"
+    )  # wrapped in a folder, as Kaggle does
     out = import_archive(z, studio_repo / "artifacts/imports")
     assert out.kind == "scratch_nb01" and out.manifest["validation"]["ok"], out.manifest["validation"]
     snap = build_registry(load_config(studio_repo / CFG))
@@ -211,7 +294,9 @@ def test_harmony_prompt_matches_cookbook_layout() -> None:
 
     tok = FakeHarmonyTokenizer()
     r = HarmonyRenderer(tok, "low", current_date="2026-12-13")
-    text = tok.decode(r.prompt_tokens([{"role": "system", "content": "Be brief."}, {"role": "user", "content": "2+2?"}]))
+    text = tok.decode(
+        r.prompt_tokens([{"role": "system", "content": "Be brief."}, {"role": "user", "content": "2+2?"}])
+    )
     assert text == (
         "<|start|>system<|message|>You are ChatGPT, a large language model trained by OpenAI.\n"
         "Knowledge cutoff: 2024-06\nCurrent date: 2026-12-13\n\nReasoning: low\n\n"
@@ -220,7 +305,11 @@ def test_harmony_prompt_matches_cookbook_layout() -> None:
         "<|start|>user<|message|>2+2?<|end|><|start|>assistant"
     )
     assert r.stop_tokens() == tok.encode("<|return|>") + tok.encode("<|call|>")
-    final, analysis, ok = r.parse(tok.encode("<|channel|>analysis<|message|>think<|end|><|start|>assistant<|channel|>final<|message|>4<|return|>"))
+    final, analysis, ok = r.parse(
+        tok.encode(
+            "<|channel|>analysis<|message|>think<|end|><|start|>assistant<|channel|>final<|message|>4<|return|>"
+        )
+    )
     assert (final, analysis, ok) == ("4", "think", True)
     assert r.parse(tok.encode("<|channel|>analysis<|message|>cut off"))[0:3:2] == ("", False)
     with pytest.raises(ValueError):
@@ -306,16 +395,30 @@ def test_imports_api(client, studio_repo: Path, tmp_path: Path) -> None:  # type
     assert client.get("/api/research/documents/..%2F..%2Fsecret").status_code == 404
     up = client.post("/api/imports/upload", files={"file": ("exp.zip", z.read_bytes(), "application/zip")})
     assert up.status_code == 400  # missing X-Orion-Studio header (CSRF guard)
-    up = client.post("/api/imports/upload", files={"file": ("exp.zip", z.read_bytes(), "application/zip")},
-                     headers={"X-Orion-Studio": "1"})
+    up = client.post(
+        "/api/imports/upload",
+        files={"file": ("exp.zip", z.read_bytes(), "application/zip")},
+        headers={"X-Orion-Studio": "1"},
+    )
     assert up.status_code == 200 and up.json()["already_imported"] is True
     bad = client.post("/api/imports/path", json={"path": str(tmp_path / "missing.zip")})
     assert bad.status_code == 422
 
 
 def test_reasoning_solve_local_model(client) -> None:  # type: ignore[no-untyped-def]
-    r = client.post("/api/reasoning/solve", json={"model": "orion-scratch-12m", "problem": "the cat", "template": "raw",
-                                                  "strategy": "self_consistency", "k": 3, "max_new_tokens": 4, "seed": 1, "gold": "7"})
+    r = client.post(
+        "/api/reasoning/solve",
+        json={
+            "model": "orion-scratch-12m",
+            "problem": "the cat",
+            "template": "raw",
+            "strategy": "self_consistency",
+            "k": 3,
+            "max_new_tokens": 4,
+            "seed": 1,
+            "gold": "7",
+        },
+    )
     assert r.status_code == 200, r.text
     d = r.json()
     assert len(d["samples"]) == 3 and d["strategy"] == "self_consistency@3"
@@ -328,7 +431,16 @@ def test_reasoning_math_helpers() -> None:
     assert TEMPLATES["orion_math"]["extract"]("so \\boxed{\\frac{1}{2}}") == "\\frac{1}{2}"
     assert TEMPLATES["gsm8k_qlora"]["extract"]("work\n#### 72") == "72"
     assert _equivalent("72", "72") is True and _equivalent(None, "1") is False
-    req = build_request("orion_math", "1+1?", strategy="greedy", k=5, temperature=0.7, max_new_tokens=10, seed=None, reasoning_effort=None)
+    req = build_request(
+        "orion_math",
+        "1+1?",
+        strategy="greedy",
+        k=5,
+        temperature=0.7,
+        max_new_tokens=10,
+        seed=None,
+        reasoning_effort=None,
+    )
     assert req.num_samples == 1 and req.temperature == 0.0 and "\\boxed{answer}" in req.messages[0]["content"]
 
 

@@ -124,7 +124,10 @@ class ScratchTorchBackend:
             "tokens": len(ids) - len(ids0),
             "stop_reason": stop,
             "prompt_tokens": len(ids0),
-            "meta": {"context_window": self.cfg.context, "note": "base LM (not instruction-tuned): continues text"},
+            "meta": {
+                "context_window": self.cfg.context,
+                "note": "base LM (not instruction-tuned): continues text",
+            },
         }
 
     def generate(self, req: GenerationRequest) -> GenerationResult:

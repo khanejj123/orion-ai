@@ -16,7 +16,7 @@ Supported kinds (``detect_kind``):
                     Model weights stay on Tinker (``tinker://`` paths); nothing large is expected.
 ``tinker_toolkit``  a copy of the shared ``ORION_TINKER`` Drive folder (registry/, ledger/, <nb>/).
 ``qlora_nb02``      output of ``ORION_02_Overnight_QLoRA`` (adapter/, comparison.json, *_metrics.json).
-``scratch_nb01``    output of ``ORION_01_Overnight_Kaggle`` (metrics.json, history.json, tokenizer.json, *.pt).
+``scratch_nb01``    output of ``ORION_01_Overnight_Kaggle`` (metrics.json, history.json, tokenizer.json, .pt).
 
 The registry discovers every ``artifacts/imports/*/import_manifest.json`` on each refresh.
 """
@@ -412,7 +412,9 @@ def import_archive(
                         size += len(block)
                         written += len(block)
                         if size > info.file_size or written > max_total_bytes:
-                            raise ImportError_(f"{rel}: more data than declared (corrupt or malicious archive)")
+                            raise ImportError_(
+                                f"{rel}: more data than declared (corrupt or malicious archive)"
+                            )
                         h.update(block)
                         out.write(block)
                 files.append({"path": rel, "size": size, "sha256": h.hexdigest()})

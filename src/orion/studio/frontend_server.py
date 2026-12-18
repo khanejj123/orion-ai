@@ -67,7 +67,9 @@ def make_handler(api_base: str) -> type[BaseHTTPRequestHandler]:
     return Handler
 
 
-def serve_frontend(host: str = "127.0.0.1", port: int = 3000, api_base: str = "http://127.0.0.1:8000") -> None:
+def serve_frontend(
+    host: str = "127.0.0.1", port: int = 3000, api_base: str = "http://127.0.0.1:8000"
+) -> None:
     httpd = ThreadingHTTPServer((host, port), make_handler(api_base))
     print(f"ORION Studio dashboard on http://{host}:{port}  (API: {api_base})", flush=True)
     try:

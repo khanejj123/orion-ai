@@ -281,9 +281,9 @@ def create_app(cfg: StudioConfig, service: StudioService | None = None) -> FastA
                     "kind": p.suffix.lstrip("."),
                     "size_bytes": st.st_size,
                     "modified": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(st.st_mtime)),
-                    "group": "import" if doc_id.startswith("imports/") else (
-                        "result" if "/results/" in doc_id else "doc"
-                    ),
+                    "group": "import"
+                    if doc_id.startswith("imports/")
+                    else ("result" if "/results/" in doc_id else "doc"),
                 }
             )
         return out
@@ -342,10 +342,8 @@ def create_app(cfg: StudioConfig, service: StudioService | None = None) -> FastA
             raise HTTPException(422, str(e)) from e
         return _after_import(outcome)
 
-    @app.post(
-        "/api/imports/upload", dependencies=[Depends(_require_token), Depends(_require_studio_header)]
-    )
-    def import_upload(file: UploadFile = File(...), force: bool = False) -> dict[str, Any]:
+    @app.post("/api/imports/upload", dependencies=[Depends(_require_token), Depends(_require_studio_header)])
+    def import_upload(file: UploadFile = File(...), force: bool = False) -> dict[str, Any]:  # noqa: B008
         name = Path(file.filename or "upload.zip").name
         if not name.lower().endswith(".zip"):
             raise HTTPException(422, "only .zip archives can be imported")
@@ -402,7 +400,9 @@ def create_app(cfg: StudioConfig, service: StudioService | None = None) -> FastA
                 yield _sse({"type": "error", "status": h.status_code, "detail": h.detail})
 
         return StreamingResponse(
-            events(), media_type="text/event-stream", headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"}
+            events(),
+            media_type="text/event-stream",
+            headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
         )
 
     @app.post("/api/generate/estimate", dependencies=[Depends(_require_token)])

@@ -81,7 +81,10 @@ def cmd_import(a: argparse.Namespace) -> int:
     for e in v.get("errors", []):
         print(f"  [error] {e}")
     s = build_registry(cfg)
-    print(f"registry rebuilt {s.built_at}: {len(s.models)} models, {len(s.evals)} evals, {len(s.costs)} cost files")
+    print(
+        f"registry rebuilt {s.built_at}: {len(s.models)} models, "
+        f"{len(s.evals)} evals, {len(s.costs)} cost files"
+    )
     return 0 if v.get("ok", False) else 1
 
 
@@ -97,7 +100,8 @@ def cmd_imports(a: argparse.Namespace) -> int:
         print(
             f"{folder.name:40s} {man.get('kind', '?'):15s} {man.get('imported_at')}  "
             f"files={len(man.get('files', []))}  ok={v.get('ok')}  errors={len(v.get('errors', []))}  "
-            f"archive={man.get('archive', {}).get('name')} sha256={str(man.get('archive', {}).get('sha256'))[:12]}"
+            f"archive={man.get('archive', {}).get('name')} "
+            f"sha256={str(man.get('archive', {}).get('sha256'))[:12]}"
         )
     return 0
 

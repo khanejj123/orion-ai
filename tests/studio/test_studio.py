@@ -248,7 +248,10 @@ def test_tinker_backend_budget_and_parsing(studio_repo: Path, monkeypatch: pytes
     monkeypatch.setenv("ORION_ALLOW_PAID_RUN", "1")
     monkeypatch.setenv("TINKER_API_KEY", "test-not-a-real-key")
     tok = FakeHarmonyTokenizer()
-    answer = tok.encode("<|channel|>analysis<|message|>6 times 7<|end|><|start|>assistant<|channel|>final<|message|>42<|return|>")
+    answer = tok.encode(
+        "<|channel|>analysis<|message|>6 times 7<|end|>"
+        "<|start|>assistant<|channel|>final<|message|>42<|return|>"
+    )
     fake = _FakeSampling(list(answer))
     fake.get_tokenizer = lambda: tok  # type: ignore[attr-defined]
     created: list[dict[str, str]] = []

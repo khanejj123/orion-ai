@@ -6,7 +6,7 @@ Layout (the notebook's ``OUT`` folder, zipped by ``shutil.make_archive``)::
                                final_eval}, "checkpoints": {name: tinker://...}, "history": {tag: [rows]}}
     cost_ledger_shared.json   {"stages": {stage: {committed_usd, tokens, calls, failed_calls}}, ...}
     RESULTS.md                human summary (stage budgets are read from its "Spend" section)
-    eval/<tag>.jsonl          one row per (item, sample): id, source, level, correct, tokens, truncated, no_box
+    eval/<tag>.jsonl          per (item, sample): id, source, level, correct, tokens, truncated, no_box
     logs/*.csv, figures/*     derived from run_state.json (figures are exposed as-is)
     data/manifest.json        pool sizes, seed, contamination removed, pool hashes
     weights/                  optional LoRA adapters downloaded with ``tinker checkpoint download``
@@ -155,7 +155,9 @@ def _budgets_from_results_md(path: Path) -> dict[str, float]:
     out: dict[str, float] = {}
     if not path.exists():
         return out
-    for m in re.finditer(r"^- (\w+): \$([\d.]+) / \$([\d.]+)", path.read_text(encoding="utf-8", errors="replace"), re.M):
+    for m in re.finditer(
+        r"^- (\w+): \$([\d.]+) / \$([\d.]+)", path.read_text(encoding="utf-8", errors="replace"), re.M
+    ):
         out[m.group(1)] = float(m.group(3))
     return out
 
@@ -173,7 +175,11 @@ def ingest_tinker_export(spec: dict[str, Any], ctx: IngestContext) -> IngestResu
     if not isinstance(rs, dict):
         return res
     rs_src = SourceRef.of(rs_path)
-    catalog = yaml.safe_load(ctx.resolve(spec["catalog"]).read_text(encoding="utf-8")) if spec.get("catalog") else {}
+    catalog = (
+        yaml.safe_load(ctx.resolve(spec["catalog"]).read_text(encoding="utf-8"))
+        if spec.get("catalog")
+        else {}
+    )
     base_id = str(rs.get("model", ""))
     cards = (catalog or {}).get("base_models", {})
     base_key = next((k for k, c in cards.items() if c.get("tinker_id") == base_id), None)
@@ -207,7 +213,9 @@ def ingest_tinker_export(spec: dict[str, Any], ctx: IngestContext) -> IngestResu
             serving={
                 "tinker_base_model": base_id,
                 "renderer": card.get("renderer", "harmony"),
-                "renderer_name": "gpt_oss_low_reasoning" if card.get("renderer", "harmony") == "harmony" else None,
+                "renderer_name": "gpt_oss_low_reasoning"
+                if card.get("renderer", "harmony") == "harmony"
+                else None,
                 "prices_usd_per_mtok": card.get("prices"),
                 "prices_retrieved": (catalog or {}).get("prices_retrieved"),
                 "price_key": base_key,
@@ -224,7 +232,9 @@ def ingest_tinker_export(spec: dict[str, Any], ctx: IngestContext) -> IngestResu
     base.notes.append("Base weights are served by Tinker; nothing of the 120B model is stored locally.")
     pb = stages.get("pilot_baseline") or {}
     for bench, summ in pb.items():
-        base.metrics += _summary_metrics(bench, summ, rs_src, split=f"pilot baseline (n={(summ or {}).get('n')})")
+        base.metrics += _summary_metrics(
+            bench, summ, rs_src, split=f"pilot baseline (n={(summ or {}).get('n')})"
+        )
 
     # ---------------------------------------------------------------- checkpoints -> models
     def attach_sampler(rec: ModelRecord, path: str, saved: str | None, ttl: float | None) -> None:
@@ -258,7 +268,9 @@ def ingest_tinker_export(spec: dict[str, Any], ctx: IngestContext) -> IngestResu
             expired = [a for a in rec.artifacts if (t := _parse_time(a.expires)) is not None and now > t]
             if len(expired) == len(rec.artifacts):
                 rec.status = "expired"
-                rec.notes.append("Every checkpoint of this stage has passed its TTL: Tinker has probably deleted it.")
+                rec.notes.append(
+                    "Every checkpoint of this stage has passed its TTL: Tinker has probably deleted it."
+                )
             else:
                 rec.status = "state_only"
                 rec.notes.append(
@@ -286,7 +298,9 @@ def ingest_tinker_export(spec: dict[str, Any], ctx: IngestContext) -> IngestResu
             for bench, summ in val.items():
                 stage = _stage_of_tag(str(key))
                 if stage in models:
-                    models[stage].metrics += _summary_metrics(f"final.{bench}", summ, rs_src, "final evaluation")
+                    models[stage].metrics += _summary_metrics(
+                        f"final.{bench}", summ, rs_src, "final evaluation"
+                    )
 
     # ---------------------------------------------------------------- runs
     runs: dict[str, RunRecord] = {}
@@ -350,7 +364,9 @@ def ingest_tinker_export(spec: dict[str, Any], ctx: IngestContext) -> IngestResu
         if not rows:
             continue
         bench = re.sub(r"^(pilot_|final_)?(base|sft|grpo|pilot)_", "", p.stem)
-        erec = eval_record_from_rows(f"{label}/{p.stem}", bench, rows, SourceRef.of(p), {"export": label, "tag": p.stem})
+        erec = eval_record_from_rows(
+            f"{label}/{p.stem}", bench, rows, SourceRef.of(p), {"export": label, "tag": p.stem}
+        )
         stage = _stage_of_tag(p.stem)
         if stage in models:
             erec.model_id = models[stage].id
@@ -396,7 +412,11 @@ def ingest_tinker_export(spec: dict[str, Any], ctx: IngestContext) -> IngestResu
                         "seed": man.get("seed"),
                         "export": label,
                     },
-                    used_by=[models[s].id for s in ("sft", "grpo") if roles.get(pool) == s or (pool == "rl" and s == "grpo")],
+                    used_by=[
+                        models[s].id
+                        for s in ("sft", "grpo")
+                        if roles.get(pool) == s or (pool == "rl" and s == "grpo")
+                    ],
                 )
             )
         if man.get("contamination_removed"):
@@ -408,7 +428,10 @@ def ingest_tinker_export(spec: dict[str, Any], ctx: IngestContext) -> IngestResu
                     provenance="file",
                     source=msrc,
                     size=sum(
-                        int(v) for d in man["contamination_removed"].values() for v in (d or {}).values() if is_number(v)
+                        int(v)
+                        for d in man["contamination_removed"].values()
+                        for v in (d or {}).values()
+                        if is_number(v)
                     ),
                     unit="items removed",
                     detail={"removed": man["contamination_removed"], "export": label},

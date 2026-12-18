@@ -232,7 +232,15 @@ class StudioService:
             },
             "packages": {
                 p: ver(p)
-                for p in ("fastapi", "uvicorn", "transformers", "peft", "tokenizers", "tinker", "huggingface-hub")
+                for p in (
+                    "fastapi",
+                    "uvicorn",
+                    "transformers",
+                    "peft",
+                    "tokenizers",
+                    "tinker",
+                    "huggingface-hub",
+                )
             },
             "disks": [
                 d
@@ -245,7 +253,9 @@ class StudioService:
             "hf_cache_dir": self.settings.get("hf_cache_dir"),
             "env": {
                 "ORION_ALLOW_PAID_RUN": os.environ.get("ORION_ALLOW_PAID_RUN") == "1",
-                "TINKER_API_KEY_present": bool(os.environ.get("TINKER_API_KEY")),  # presence only, never the value
+                "TINKER_API_KEY_present": bool(
+                    os.environ.get("TINKER_API_KEY")
+                ),  # presence only, never the value
                 "ORION_STUDIO_TOKEN_set": bool(os.environ.get("ORION_STUDIO_TOKEN")),
             },
             "loaded_backends": {

@@ -197,7 +197,10 @@ def ablation_table(report_dirs: dict[str, str | Path], metric: str = "accuracy")
 
 def error_analysis(run_dir: str | Path, n_examples: int = 5) -> dict[str, Any]:
     """Error categories with example ids, plus breakdown by metadata (e.g. MATH level)."""
-    rows = [json.loads(line) for line in (Path(run_dir) / "predictions.jsonl").read_text(encoding="utf-8").splitlines()]
+    rows = [
+        json.loads(line)
+        for line in (Path(run_dir) / "predictions.jsonl").read_text(encoding="utf-8").splitlines()
+    ]
     by_cat: dict[str, list[str]] = {}
     by_meta: dict[str, Counter[str]] = {}
     for r in rows:

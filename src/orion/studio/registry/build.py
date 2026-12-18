@@ -236,12 +236,16 @@ def _merge_run(a: RunRecord, b: RunRecord) -> RunRecord:
     return win
 
 
-def merge_by_id(models: list[ModelRecord], runs: list[RunRecord], issues: list[IngestIssue]) -> tuple[list[ModelRecord], list[RunRecord]]:
+def merge_by_id(
+    models: list[ModelRecord], runs: list[RunRecord], issues: list[IngestIssue]
+) -> tuple[list[ModelRecord], list[RunRecord]]:
     out_m: dict[str, ModelRecord] = {}
     for m in models:
         if m.id in out_m:
             out_m[m.id] = _merge_model(out_m[m.id], m)
-            issues.append(IngestIssue("registry", "info", f"model {m.id!r} described by several sources: merged"))
+            issues.append(
+                IngestIssue("registry", "info", f"model {m.id!r} described by several sources: merged")
+            )
         else:
             out_m[m.id] = m
     out_r: dict[str, RunRecord] = {}
@@ -317,7 +321,11 @@ def build_registry(cfg: StudioConfig, write: bool = True) -> RegistrySnapshot:
         total.issues = [
             i
             for i in total.issues
-            if not (i.level == "info" and "absent" in i.message and any(k.split("_")[0] in i.message.lower() for k in kinds))
+            if not (
+                i.level == "info"
+                and "absent" in i.message
+                and any(k.split("_")[0] in i.message.lower() for k in kinds)
+            )
         ]
     models, runs = merge_by_id(total.models, total.runs, total.issues)
     if cfg.claims and cfg.claims.exists():

@@ -50,7 +50,9 @@ class HFTokenizer(Protocol):
 
 
 class HarmonyRenderer:
-    def __init__(self, tokenizer: Any, reasoning_effort: str = "low", current_date: str | None = None) -> None:
+    def __init__(
+        self, tokenizer: Any, reasoning_effort: str = "low", current_date: str | None = None
+    ) -> None:
         if reasoning_effort not in EFFORTS:
             raise ValueError(f"GPT-OSS reasoning effort must be one of {EFFORTS}")
         self.tok = tokenizer

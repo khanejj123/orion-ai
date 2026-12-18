@@ -132,6 +132,11 @@ All numbers reported in this repository come from runs that were actually execut
 each one is logged in `PROJECT_STATE.md` with its command, hardware and software
 versions. Test sets are never used for training or model selection.
 
+## Known issues
+
+- `mypy --strict` passes on the V0.1 core but still reports about 28 findings in the V2/studio modules
+  (mostly untyped `transformers`/`torch` APIs). The type-check CI step is non-blocking until they are fixed.
+
 ## Author
 
 Mohamed Khalil Nejjari. The project was developed with AI coding assistants (ChatGPT, Claude, Codex);

@@ -64,7 +64,8 @@ class HFLocalBackend:
             gb = _download_gb(self.repo, sv.get("revision"))
             if gb is not None and gb > limit:
                 raise NotServable(
-                    f"{self.repo} weighs {gb:.1f} GB (> hf_max_download_gb = {limit} GB): refusing to download"
+                    f"{self.repo} weighs {gb:.1f} GB "
+                    f"(> hf_max_download_gb = {limit} GB): refusing to download"
                 )
         dev = settings.get("device") or ("cuda" if torch.cuda.is_available() else "cpu")
         self.device = torch.device(dev)
@@ -72,7 +73,9 @@ class HFLocalBackend:
         try:
             self.tok = AutoTokenizer.from_pretrained(self.adapter or self.repo, cache_dir=cache_dir)
         except Exception:
-            self.tok = AutoTokenizer.from_pretrained(self.repo, cache_dir=cache_dir, revision=sv.get("revision"))
+            self.tok = AutoTokenizer.from_pretrained(
+                self.repo, cache_dir=cache_dir, revision=sv.get("revision")
+            )
         dtype = torch.float16 if self.device.type == "cuda" else torch.float32
         model = AutoModelForCausalLM.from_pretrained(
             self.repo, cache_dir=cache_dir, revision=sv.get("revision"), torch_dtype=dtype
@@ -122,7 +125,9 @@ class HFLocalBackend:
             "attention_mask": torch.ones_like(ids),
             "max_new_tokens": n_new,
             "streamer": streamer,
-            "pad_token_id": self.tok.pad_token_id if self.tok.pad_token_id is not None else self.tok.eos_token_id,
+            "pad_token_id": self.tok.pad_token_id
+            if self.tok.pad_token_id is not None
+            else self.tok.eos_token_id,
         }
         if req.temperature and req.temperature > 0:
             kwargs.update(do_sample=True, temperature=float(req.temperature))
