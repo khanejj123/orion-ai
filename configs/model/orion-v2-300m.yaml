@@ -1,0 +1,13 @@
+# ORION V2 dense ~299.5M params. Target: multi-GPU (DDP) cloud. ~6B tokens compute-optimal.
+# Do NOT launch without explicit approval.
+model:
+  vocab_size: 32768
+  max_seq_len: 4096
+  d_model: 1024
+  n_layers: 24
+  n_heads: 16
+  n_kv_heads: 4
+  ffn_multiple_of: 64
+  rope_theta: 500000.0
+  qk_norm: true
+  tie_embeddings: true

@@ -1,0 +1,71 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "orion-ai"
+version = "0.1.0"
+description = "ORION AI: a small-scale reasoning language model built from scratch, plus RL post-training of open models."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+authors = [{ name = "Mohamed Khalil Nejjari" }]
+dependencies = [
+    "torch>=2.4",
+    "numpy>=1.26",
+    "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+data = ["datasets>=3.0", "tokenizers>=0.20"]
+hf = ["transformers>=4.51", "safetensors>=0.4"]
+reasoning = ["sympy>=1.13"]
+tracking = ["mlflow>=2.15"]
+tinker = ["tinker>=0.43"]
+studio = [
+    "fastapi>=0.110", "uvicorn>=0.29", "httpx>=0.27", "python-multipart>=0.0.9", "psutil>=5.9",
+    "tokenizers>=0.20", "tinker>=0.43", "transformers>=4.51", "peft>=0.13", "safetensors>=0.4",
+    "huggingface-hub>=0.24", "sympy>=1.13",
+]
+# Renderers for non-GPT-OSS Tinker models (Inkling tml_v0, Nemotron). GPT-OSS needs nothing extra.
+# Not published on PyPI at the required version at the time of writing: install from Thinking Machines.
+tinker-renderers = ["tml-renderers>=0.5.2"]
+all = ["orion-ai[data,hf,reasoning]"]
+dev = ["orion-ai[all]", "pytest>=8.0", "ruff>=0.6", "mypy>=1.10", "types-PyYAML"]
+
+[project.scripts]
+orion-smoke = "orion.training.smoke:main"
+orion-train = "orion.training.trainer:main"
+orion-data = "orion.data.pipeline:main"
+orion-studio = "orion.studio.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"orion.studio.dashboard" = ["static/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 110
+target-version = "py310"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "N", "SIM"]
+ignore = [
+    "N812",  # `import torch.nn.functional as F` is the PyTorch convention
+    "N806",  # single-letter math notation (L, D, P) mirrors the papers
+    "N817",  # `DDP` alias is the PyTorch convention
+    "N818",  # exception names are domain terms
+]
+
+[tool.mypy]
+python_version = "3.10"
+strict = true
+ignore_missing_imports = true
+files = ["src/orion"]
+warn_return_any = false  # nn.Module.__call__ is typed as Any in PyTorch

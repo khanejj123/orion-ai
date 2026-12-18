@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ORION AI Research Studio</title>
+<link rel="stylesheet" href="/static/studio.css">
+</head>
+<body class="viz-root">
+<div class="shell">
+  <aside class="side">
+    <div class="brand"><span class="logo" aria-hidden="true">◎</span><div><b>ORION AI</b><small>Research Studio</small></div></div>
+    <nav id="nav" aria-label="Modules">
+      <div class="grp">Pilotage</div>
+      <button data-page="overview">Vue d'ensemble</button>
+      <div class="grp">Modèles</div>
+      <button data-page="playground">AI Playground</button>
+      <button data-page="models">Model Registry</button>
+      <button data-page="reasoning">Reasoning Studio</button>
+      <button data-page="agents">Agent Studio</button>
+      <div class="grp">Recherche</div>
+      <button data-page="training">Training Studio</button>
+      <button data-page="datasets">Dataset Studio</button>
+      <button data-page="evals">Evaluation Lab</button>
+      <button data-page="research">Research Center</button>
+      <div class="grp">Système</div>
+      <button data-page="infra">Infrastructure</button>
+    </nav>
+    <div class="side-foot" id="apistate">API : connexion…</div>
+  </aside>
+  <div class="content">
+    <header class="top">
+      <h1 id="pagetitle">ORION AI Research Studio</h1>
+      <div class="tools">
+        <span id="built" class="muted"></span>
+        <button id="refresh" class="btn" title="Relire les fichiers de résultats et les imports">↻ Rafraîchir</button>
+        <button id="tokenbtn" class="btn" title="Jeton d'API (si ORION_STUDIO_TOKEN est défini sur le serveur)">🔑</button>
+        <button id="theme" class="btn" title="Thème clair / sombre">◐</button>
+      </div>
+    </header>
+    <p class="rule">Aucune valeur n'est inventée : chaque chiffre provient d'un fichier de résultats
+      (<span class="prov prov-file">fichier</span>, chemin + sha256), d'un calcul sur une configuration ou un fichier
+      (<span class="prov prov-computed">calculé</span>) ou d'une déclaration humaine
+      (<span class="prov prov-user">déclaré</span>, vérifiée automatiquement dès que le fichier arrive). Une donnée absente est affichée comme telle.</p>
+    <main>
+      <section id="overview" class="page"></section>
+      <section id="playground" class="page" hidden></section>
+      <section id="models" class="page" hidden></section>
+      <section id="reasoning" class="page" hidden></section>
+      <section id="agents" class="page" hidden></section>
+      <section id="training" class="page" hidden></section>
+      <section id="datasets" class="page" hidden></section>
+      <section id="evals" class="page" hidden></section>
+      <section id="research" class="page" hidden></section>
+      <section id="infra" class="page" hidden></section>
+    </main>
+  </div>
+</div>
+<dialog id="tokendlg">
+  <form method="dialog">
+    <h3>Jeton d'API du Studio</h3>
+    <p class="muted">Nécessaire uniquement si le serveur a été lancé avec <code>ORION_STUDIO_TOKEN</code>. Stocké dans ce navigateur (localStorage). Ce n'est pas la clé Tinker : celle-ci reste uniquement dans l'environnement du serveur.</p>
+    <input id="tokeninput" type="password" autocomplete="off" placeholder="ORION_STUDIO_TOKEN">
+    <div class="row end"><button value="cancel" class="btn">Annuler</button><button id="tokensave" value="ok" class="btn primary">Enregistrer</button></div>
+  </form>
+</dialog>
+<div id="tooltip" role="tooltip" hidden></div>
+<script src="/config.js"></script>
+<script src="/static/studio-lib.js"></script>
+<script src="/static/studio.js"></script>
+</body>
+</html>

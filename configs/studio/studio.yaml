@@ -1,0 +1,69 @@
+# ORION Research Studio configuration. Relative paths are resolved from `root` (the repository root).
+root: ../..
+snapshot_out: artifacts/registry.json        # rebuilt on every refresh; never edit by hand
+claims: configs/studio/claims.yaml
+experiments_dir: configs/studio/experiments
+# Archives imported with `orion-studio import <zip>` (or the dashboard) are extracted here, validated,
+# and discovered automatically on every refresh. Never edit an import by hand: re-import instead.
+imports_dir: artifacts/imports
+tinker_catalog: configs/studio/tinker_catalog.yaml
+data_configs_dir: configs/data
+
+sources:
+  # 1) From-scratch Transformer trained on Kaggle (notebook ORION_01_Overnight_Kaggle v1.2).
+  #    Copy the Kaggle output folder /kaggle/working/orion_scratch here (metrics.json, history.json,
+  #    best.pt or orion_weights.pt, tokenizer.json, data_stats.json, loss.png).
+  - type: scratch_nb01
+    id: orion-scratch-12m
+    name: ORION Transformer from scratch (12.6M, WikiText-103)
+    path: artifacts/scratch/orion_scratch
+    description: "Decoder-only Transformer trained from random initialisation on WikiText-103 with a custom 8k BPE."
+    declared_config: {vocab: 8192, dim: 384, layers: 6, heads: 6, kv_heads: 2, hidden: 1024, context: 256}
+
+  # 2) Tinker post-training (notebooks 03-08). Copy (or symlink) the Google Drive folder
+  #    MyDrive/ORION_TINKER here. Only metadata files are read; checkpoints stay on Tinker.
+  - type: tinker_toolkit
+    path: artifacts/tinker/ORION_TINKER
+    catalog: configs/studio/tinker_catalog.yaml
+
+  # 3) QLoRA fine-tune of Qwen2.5-0.5B-Instruct on GSM8K (notebook ORION_02_Overnight_QLoRA).
+  #    Import the Kaggle output /kaggle/working/orion_qlora (zip) with `orion-studio import`.
+  - type: qlora_nb02
+    id: orion-qlora-gsm8k
+    name: ORION QLoRA (Qwen2.5-0.5B-Instruct, GSM8K)
+    base_id: qwen2.5-0.5b-instruct
+    path: artifacts/qlora/orion_qlora
+
+  # 4) Hugging Face base model of the QLoRA run, served locally (downloaded on first use into HF_HOME).
+  - type: hf_model
+    id: qwen2.5-0.5b-instruct
+    name: Qwen2.5-0.5B-Instruct (base of ORION QLoRA)
+    family: Qwen 2.5
+    hf_model: Qwen/Qwen2.5-0.5B-Instruct
+    arch: "dense decoder-only Transformer, 494M parameters, 24 layers, GQA 14/2, 32k context"
+    approx_download_gb: 1.0
+    chat: true
+    tags: [base, qlora-base]
+
+  # 5) Optional: V2 trainer runs (orion-train writes metrics.jsonl + summary.json in out_dir).
+  # - type: jsonl_metrics
+  #   id: v2-20m-t4
+  #   title: ORION V2 20M on T4
+  #   path: runs/pretrain_v2_20m_t4
+
+server:
+  host: 127.0.0.1          # local only by default; put a reverse proxy with TLS in front to expose it
+  port: 8000
+  frontend_port: 3000      # `orion-studio frontend` serves the dashboard here (calls the API on `port`)
+  cors_origins: ["http://localhost:3000", "http://127.0.0.1:3000"]   # override: ORION_CORS_ORIGINS
+
+inference:
+  max_new_tokens_cap: 1024
+  # Tinker inference is billed. It is refused unless ORION_ALLOW_PAID_RUN=1 and TINKER_API_KEY are set
+  # in the server's environment, and the session spend estimate stays under this cap.
+  tinker_session_budget_usd: 1.00
+  tinker_max_tokens_cap: 2048
+  # Local Hugging Face models (hf_local backend): weights are cached in HF_HOME (set it to a drive with
+  # free space, e.g. in .env). Generation runs on CPU unless a CUDA build of PyTorch is installed.
+  hf_max_new_tokens_cap: 1024
+  import_max_gb: 40

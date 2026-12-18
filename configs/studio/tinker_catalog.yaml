@@ -1,0 +1,133 @@
+# Tinker models known to the Studio, and how each one is found in the ORION_TINKER result folder.
+# Prices: USD per million tokens, from Tinker's official "Models & Pricing" page
+# (https://tinker-docs.thinkingmachines.ai/tinker/models/models_and_pricing/), re-checked 2026-12-13:
+# unchanged since the notebooks' 2026-12-12 snapshot. Always re-check before a paid run.
+prices_retrieved: "2026-12-13"
+
+stage_budgets_usd:   # toolkit v2.1 STAGE_BUDGET_USD (notebooks 03-08)
+  pilot: 2.0
+  sft: 6.0
+  grpo: 12.0
+  alt: 1.2
+  distill: 1.0
+  eval: 2.0
+  optim: 0.8
+
+base_models:
+  gpt-oss-120b:
+    tinker_id: openai/gpt-oss-120b
+    family: OpenAI GPT-OSS
+    arch: "MoE Transformer, 117B total / ~5.1B active, 36 layers, 128 experts top-4, alternating sliding-window and full attention"
+    renderer: harmony
+    context: 32768
+    prices: {prefill: 0.33, sample: 0.84, train: 0.737}
+  inkling-2-mini:
+    tinker_id: thinkingmachines/Inkling-2-Mini
+    family: Thinking Machines Inkling 2
+    arch: "Looped MoE Transformer, 26.4B total / 3.4B active per pass, 24 physical layers, layers 6-17 looped x3"
+    renderer: tml_v0
+    context: 65536
+    prices: {prefill: 0.15, sample: 0.50, train: 0.75}
+  inkling-2-mini-free:
+    tinker_id: "thinkingmachines/Inkling-2-Mini:peft:65536:free"
+    family: Thinking Machines Inkling 2 (free tier)
+    arch: "same weights as Inkling-2-Mini; free, rate-limited, 64K context, needs a positive prepaid balance"
+    renderer: tml_v0
+    context: 65536
+    prices: {prefill: 0.0, sample: 0.0, train: 0.0}
+  nemotron-3.5-lightning:
+    tinker_id: nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16
+    family: NVIDIA Nemotron 3.5
+    arch: "Hybrid Mamba-Transformer MoE, 30B total / 3B active"
+    renderer: nemotron3
+    context: 65536
+    prices: {prefill: 0.184, sample: 0.495, train: 0.44}   # limited-time 50% discount on 2026-12-13
+
+# One entry per servable model. `checkpoint` = key in registry/*.json; `run_state` = a path stored in a
+# notebook's run_state.json; `runs`/`evals` = glob patterns over "<notebook>/<tag>" ids.
+models:
+  - id: gptoss-120b-base
+    name: GPT-OSS-120B (base)
+    base: gpt-oss-120b
+    is_base: true
+    results: [nb03.base]
+    evals: ["03_gptoss_sft/base_*", "07_evaluation/gptoss_base__*", "07_evaluation/passk_gptoss_base"]
+    tags: [tinker, base]
+  - id: gptoss-120b-pilot
+    name: GPT-OSS-120B pilot (2 SFT smoke steps)
+    base: gpt-oss-120b
+    parent: gptoss-120b-base
+    run_state: {notebook: 03_gptoss_sft, stage: pilot, field: sampler}
+    ttl_days: 7          # notebook 03 saves the pilot checkpoints with ttl_days=7
+    evals: ["03_gptoss_sft/pilot_sampler_check"]
+    description: "Pipeline validation checkpoint (2 SFT steps at 0.1x LR). Not a trained model: use it to test serving, not for quality claims."
+    tags: [tinker, pilot]
+  - id: gptoss-120b-sft
+    name: GPT-OSS-120B ORION SFT (RFT)
+    base: gpt-oss-120b
+    parent: gptoss-120b-base
+    checkpoint: gptoss.sft.sampler
+    results: [nb03.sft]
+    runs: ["03_gptoss_sft/sft"]
+    evals: ["03_gptoss_sft/sft_*", "07_evaluation/gptoss_sft__*", "07_evaluation/passk_gptoss_sft"]
+    pending_note: "SFT in progress or not started (notebook 03, stage sft)."
+    tags: [tinker, sft]
+  - id: gptoss-120b-grpo
+    name: GPT-OSS-120B ORION GRPO
+    base: gpt-oss-120b
+    parent: gptoss-120b-sft
+    checkpoint: gptoss.grpo.sampler
+    results: [nb04.grpo]
+    runs: ["04_gptoss_grpo/grpo"]
+    evals: ["04_gptoss_grpo/grpo_*", "07_evaluation/gptoss_grpo__*", "07_evaluation/passk_gptoss_grpo"]
+    evals_exclude: ["04_gptoss_grpo/grpo_dev_*"]
+    pending_note: "GRPO not finished (notebook 04). Starts after the SFT checkpoint exists."
+    tags: [tinker, grpo, rlvr]
+  - id: inkling-2-mini-base
+    name: Inkling-2-Mini (base)
+    base: inkling-2-mini
+    is_base: true
+    results: [nb05.base]
+    evals: ["05_inkling/base_*", "07_evaluation/inkling_base__*", "07_evaluation/passk_inkling_base"]
+    tags: [tinker, base, comparative]
+  - id: inkling-2-mini-sft
+    name: Inkling-2-Mini ORION SFT (RFT)
+    base: inkling-2-mini-free
+    parent: inkling-2-mini-base
+    checkpoint: inkling.sft.sampler
+    results: [nb05.sft]
+    runs: ["05_inkling/sft"]
+    evals: ["05_inkling/sft_*", "07_evaluation/inkling_sft__*", "07_evaluation/passk_inkling_sft"]
+    pending_note: "Comparative experiment not launched yet (notebook 05)."
+    tags: [tinker, sft, comparative]
+  - id: inkling-2-mini-grpo
+    name: Inkling-2-Mini ORION GRPO
+    base: inkling-2-mini-free
+    parent: inkling-2-mini-sft
+    checkpoint: inkling.grpo.sampler
+    results: [nb05.grpo]
+    runs: ["05_inkling/grpo"]
+    evals: ["05_inkling/grpo_*", "07_evaluation/inkling_grpo__*", "07_evaluation/passk_inkling_grpo"]
+    evals_exclude: ["05_inkling/grpo_dev_*"]
+    pending_note: "Comparative experiment not launched yet (notebook 05)."
+    tags: [tinker, grpo, comparative]
+  - id: inkling-2-mini-kd
+    name: Inkling-2-Mini distilled from GPT-OSS (KD)
+    base: inkling-2-mini-free
+    parent: inkling-2-mini-base
+    checkpoint: inkling.distill.sampler
+    results: [nb06.kd]
+    runs: ["06_distillation/kd"]
+    evals: ["06_distillation/kd_*", "07_evaluation/inkling_kd__*"]
+    pending_note: "Distillation not run yet (notebook 06)."
+    tags: [tinker, distillation]
+  - id: inkling-2-mini-opd
+    name: Inkling-2-Mini on-policy distillation (OPD)
+    base: inkling-2-mini-free
+    parent: inkling-2-mini-base
+    checkpoint: inkling.opd.sampler
+    results: [nb06.opd]
+    runs: ["06_distillation/opd"]
+    evals: ["06_distillation/opd_*", "07_evaluation/inkling_opd__*"]
+    pending_note: "Distillation not run yet (notebook 06)."
+    tags: [tinker, distillation]

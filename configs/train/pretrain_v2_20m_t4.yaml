@@ -1,0 +1,28 @@
+# ORION V2 ~22M on a single Kaggle/Colab T4 (fp16 auto-selected, no FlashAttention on sm75).
+# Produce shards first with: python -m orion.data.pipeline --config configs/data/math_web_small.yaml
+model_config: ../model/orion-v2-20m.yaml
+model:
+  max_seq_len: 1024
+trainer:
+  train_shards: [datasets/processed/math-web-small/train_000.bin]
+  val_shards: [datasets/processed/math-web-small/val_000.bin]
+  out_dir: experiments/v2_20m_t4
+  device: auto
+  precision: auto          # bf16 on Ampere+, fp16 + GradScaler on T4/P100
+  micro_batch_size: 16
+  grad_accum_steps: 8      # 16 * 1024 * 8 = 131k tokens / optimizer step
+  seq_len: 1024
+  max_steps: 3000          # ~0.39B tokens; check ETA in the logs before committing
+  warmup_steps: 200
+  lr: 1.0e-3
+  min_lr: 1.0e-4
+  gradient_checkpointing: false
+  compile: false           # enable after a short test: compile time ~1-2 min on T4
+  eval_interval: 250
+  eval_batches: 40
+  save_interval: 250
+  keep_last: 2
+  max_hours: 8.5           # Kaggle sessions stop at 9h (12h GPU quota per session, verify)
+  resume: true
+  tracker: jsonl
+  run_name: v2-20m-t4

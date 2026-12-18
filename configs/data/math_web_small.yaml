@@ -1,0 +1,16 @@
+# Small, licence-clean corpus for first V2 runs (streams; nothing is fully downloaded).
+name: math-web-small
+sources: [fineweb-edu, open-web-math]
+max_docs_per_source: 50000
+revisions: {}              # pin commit hashes here for reproducible versions
+quality: true
+minhash_threshold: 0.8
+minhash_num_perm: 128
+minhash_bands: 16
+contamination_benchmarks: [gsm8k-test, math-500]
+contamination_ngram: 13
+val_fraction: 0.01
+seed: 0
+vocab_size: 32768
+out_dir: datasets/processed/math-web-small
+allow_non_commercial: false

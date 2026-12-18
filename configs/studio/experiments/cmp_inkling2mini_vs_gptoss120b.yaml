@@ -1,0 +1,74 @@
+# Comparative experiment: same ORION post-training recipe on two different MoE architectures.
+# PREPARED, NOT LAUNCHED. Nothing in the Studio starts it; the executor is notebook 05 (Colab),
+# with the overrides below pasted into its CFG/GRPO cell, then notebook 07 for the shared evaluation.
+id: cmp-inkling2mini-vs-gptoss120b
+title: "Recipe transfer across architectures: Inkling-2-Mini (looped MoE) vs GPT-OSS-120B (deep MoE)"
+status: planned
+question: >
+  At matched data, steps, group size and evaluation items, does the ORION RFT-SFT -> GRPO recipe give
+  the same gain over each model's own base on a looped MoE (Inkling-2-Mini, ~3.4B active/pass) as on a
+  deep MoE (GPT-OSS-120B, ~5.1B active)? Primary endpoint: paired accuracy gain (post-GRPO minus base)
+  on the shared benchmark slice; secondary: SFT gain, tokens per answer, truncation, reward-hacking alerts.
+hypotheses:
+  - "H1: both models improve over their base after SFT+GRPO (McNemar, Holm-corrected, alpha 0.05)."
+  - "H2: the gain differs between architectures (difference of paired gains, bootstrap 95% CI excludes 0)."
+availability:
+  checked: "2026-12-13"
+  source: https://tinker-docs.thinkingmachines.ai/tinker/models/models_and_pricing/
+  result: "Inkling-2-Mini listed (paid id and free tier ...:peft:65536:free); prices unchanged since 2026-12-12. Note: the older 'thinkingmachines/Inkling' retires 2026-12-14; Inkling-2-Mini is not affected."
+  recheck: "Run `orion-studio preflight` (free metadata call) right before launching."
+
+reference_arm: gptoss-120b
+# GPT-OSS GRPO stops by itself when its $12 budget cannot cover another worst-case step, so it may end
+# before 40 steps. When its run_state.json is ingested, the Studio replaces grpo_steps of the candidate
+# arm by the number of steps GPT-OSS actually completed (see plan.observed_matching).
+match_observed:
+  grpo_steps: "04_gptoss_grpo/grpo"
+arms:
+  - id: gptoss-120b
+    role: reference
+    price_key: gpt-oss-120b
+    executor: "notebooks 03 (SFT) + 04 (GRPO): already planned and funded; no extra cost for this experiment"
+    already_funded: true
+    protocol: {rft_n: 500, rft_k: 2, sft_max_steps: 30, sft_batch: 32, rank: 32,
+               grpo_steps: 40, prompts_per_step: 8, group: 16, oversample: 1.5, max_refill: 1,
+               min_math_level: 4, max_tokens: 2048, temperature: 1.0, beta_kl: 0.01}
+  - id: inkling-2-mini
+    role: candidate
+    price_key: inkling-2-mini-free
+    paid_fallback_price_key: inkling-2-mini
+    executor: "notebook 05 with the matched overrides below"
+    protocol: {rft_n: 500, rft_k: 2, sft_max_steps: 30, sft_batch: 32, rank: 32,
+               grpo_steps: 40, prompts_per_step: 8, group: 16, oversample: 1.5, max_refill: 1,
+               min_math_level: 4, max_tokens: 2048, temperature: 1.0, beta_kl: 0.01}
+    # notebook 05 defaults (v2.1), kept to show what the overrides change
+    notebook_defaults: {rft_n: 400, grpo_steps: 15, group: 8, min_math_level: 3}
+  - id: nemotron-3.5-lightning
+    role: optional_second_candidate
+    enabled: false
+    price_key: nemotron-3.5-lightning
+    executor: "not implemented in the notebooks (needs a Nemotron renderer path in the toolkit)"
+    protocol: {rft_n: 500, rft_k: 2, sft_max_steps: 30, sft_batch: 32, rank: 32,
+               grpo_steps: 40, prompts_per_step: 8, group: 16, oversample: 1.5, max_refill: 1,
+               min_math_level: 4, max_tokens: 2048, temperature: 1.0, beta_kl: 0.01}
+
+cost_assumptions:   # used only for UPPER BOUNDS; the notebooks recompute them on the real prompts
+  mean_prompt_tokens: 350
+  benchmark_items: 130          # toolkit BENCH_N_DEFAULT: 30 + 40 + 30 + 30
+  dev_items: 64                 # 16 per evaluation set
+  dev_every: 5
+  screen_n: 48
+  screen_k: 4
+  val_n: 32
+  eval_every: 10
+  retry_factor: 1.15
+  safety_factor: 1.25
+
+evaluation:
+  executor: notebook 07 (fresh test slice, same items for every model, Wilson CI, McNemar + Holm, Cohen kappa)
+  models: [gptoss-120b-base, gptoss-120b-sft, gptoss-120b-grpo, inkling-2-mini-base, inkling-2-mini-sft, inkling-2-mini-grpo]
+
+notes:
+  - "Free tier: $0 per token but rate-limited and requires a positive prepaid balance; wall time is the main cost."
+  - "Matched protocol raises notebook 05 from 15 to 40 GRPO steps and group 8 to 16: about 5x more rollouts than its default. On the paid id this would exceed the $1.20 'alt' budget (see plan), so keep the free-tier id."
+  - "LR is not matched on purpose: each model uses its cookbook LR multiplier (0.58 vs 0.72), the documented way to make LoRA LRs comparable."

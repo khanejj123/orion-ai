@@ -1,0 +1,41 @@
+{
+  "hardware": {
+    "device": "cpu",
+    "name": "cpu",
+    "n_devices": 1,
+    "compute_capability": null,
+    "total_memory_gb": null,
+    "bf16": true,
+    "fp16": false,
+    "tf32": false,
+    "sdpa_backends": {
+      "flash": true,
+      "mem_efficient": false,
+      "math": true,
+      "cudnn": false
+    },
+    "torch_version": "2.15.0+cu132",
+    "flash_attention": true
+  },
+  "precision": "fp32",
+  "batch": 8,
+  "seq": 256,
+  "results": {
+    "original_nb01": {
+      "tokens_per_s": 4222.257272547166,
+      "step_ms": 485.0486049999745
+    },
+    "orion_v2 (repeat-kv GQA)": {
+      "tokens_per_s": 4566.600146079162,
+      "step_ms": 448.473685999943
+    },
+    "orion_v2 (native SDPA GQA)": {
+      "tokens_per_s": 4508.288541317238,
+      "step_ms": 454.2743839997456
+    },
+    "orion_v2 + grad checkpointing": {
+      "tokens_per_s": 3820.4597262526586,
+      "step_ms": 536.0611410001184
+    }
+  }
+}

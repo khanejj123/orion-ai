@@ -1,0 +1,12 @@
+# Values stated by a person but not (yet) backed by a result file in the registry.
+# They are displayed with a "user_reported" badge and verified automatically against result files
+# as soon as those are ingested (status: unverified -> confirmed | mismatch).
+claims:
+  - model: orion-scratch-12m
+    reported_by: MOHAMED-KHALIL NEJJARIM
+    date: "2026-12-13"
+    context: "project thread, end of the Kaggle run"
+    metrics:
+      parameters: {value: 12587904, unit: params, compare_to: [parameters, parameters_in_weights]}
+      tokens_seen: {value: 528048128, unit: tokens, compare_to: [tokens_seen]}
+      test_perplexity: {value: 24.71, compare_to: [test_perplexity]}

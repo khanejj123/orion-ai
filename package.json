@@ -1,0 +1,9 @@
+{
+  "name": "orion-ai-studio-dashboard",
+  "private": true,
+  "description": "ORION Research Studio dashboard: plain HTML/CSS/JS served by the Python backend (no build step, no npm dependency).",
+  "scripts": {
+    "test": "node --test tests/frontend/*.test.mjs",
+    "check": "node --check src/orion/studio/dashboard/static/studio.js && node --check src/orion/studio/dashboard/static/studio-lib.js"
+  }
+}

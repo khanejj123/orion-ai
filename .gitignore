@@ -1,0 +1,23 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.ipynb_checkpoints/
+# Run artefacts (keep the folder READMEs)
+experiments/*/
+*.pt
+*.safetensors
+wandb/
+mlruns/
+datasets/raw/
+datasets/processed/
+.env
+# Studio runtime state and local caches
+.run/
+.cache/
+node_modules/
+artifacts/imports/
+artifacts/registry.json

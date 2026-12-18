@@ -1,0 +1,19 @@
+# End-to-end CPU smoke run (a few minutes on a laptop). Validates the pipeline only.
+model_config: ../model/orion-tiny.yaml
+train:
+  seed: 1337
+  device: cpu
+  batch_size: 16
+  seq_len: 128
+  max_steps: 300
+  warmup_steps: 30
+  lr: 3.0e-3
+  min_lr: 3.0e-4
+  weight_decay: 0.1
+  grad_clip: 1.0
+  eval_interval: 100
+  eval_batches: 10
+  log_interval: 25
+  n_problems: 20000
+  val_fraction: 0.1
+  out_dir: experiments/smoke_cpu

@@ -1,0 +1,23 @@
+# ORION V2 ~100.7M, multi-GPU DDP (e.g. 2x T4 on Kaggle, or cloud A100s).
+# torchrun --standalone --nproc_per_node=2 -m orion.training.trainer --config configs/train/pretrain_v2_100m_ddp.yaml
+# DO NOT launch the full budget without approval (see PROJECT_STATE.md).
+model_config: ../model/orion-v2-100m.yaml
+model:
+  max_seq_len: 2048
+trainer:
+  train_shards: [datasets/processed/math-web-small/train_000.bin]
+  val_shards: [datasets/processed/math-web-small/val_000.bin]
+  out_dir: experiments/v2_100m_ddp
+  precision: auto
+  micro_batch_size: 8
+  grad_accum_steps: 8      # per rank
+  seq_len: 2048
+  max_steps: 200           # smoke budget; raise only after measuring throughput
+  warmup_steps: 50
+  lr: 6.0e-4
+  min_lr: 6.0e-5
+  gradient_checkpointing: true
+  eval_interval: 100
+  save_interval: 100
+  max_hours: 2.0
+  run_name: v2-100m-ddp

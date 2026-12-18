@@ -1,0 +1,6 @@
+*.pt
+*.tmp
+registry.json
+scratch/*
+tinker/*
+!README.md

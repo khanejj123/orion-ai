@@ -1,0 +1,13 @@
+# ORION V2 dense ~100.7M params. Target: single A100/L4/A10 (bf16). ~2B tokens compute-optimal.
+# Do NOT launch long runs without explicit approval (see PROJECT_STATE.md budgets).
+model:
+  vocab_size: 32768
+  max_seq_len: 4096
+  d_model: 768
+  n_layers: 12
+  n_heads: 12
+  n_kv_heads: 4
+  ffn_multiple_of: 64
+  rope_theta: 500000.0
+  qk_norm: true
+  tie_embeddings: true
