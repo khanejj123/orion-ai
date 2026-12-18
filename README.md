@@ -36,7 +36,7 @@ Mathematical background for every component: [`docs/architecture.md`](docs/archi
 
 ## Installation
 
-Requires Python ≥ 3.10.
+Requires Python ≥ 3.10 for the core library, and ≥ 3.11 for the `studio` extras (the `tinker` dependency).
 
 ```bash
 git clone <your-repo-url> orion-ai && cd orion-ai
